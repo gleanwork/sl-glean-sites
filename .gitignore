@@ -19,4 +19,5 @@ infra/node_modules
 api/dist
 
 # Cursor IDE
+.cursor/
 .cursor/debug.log
