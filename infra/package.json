@@ -13,7 +13,7 @@
     "deploy": "cdk deploy --all"
   },
   "devDependencies": {
-    "@types/aws-lambda": "^8.10.160",
+    "@types/aws-lambda": "^8.10.161",
     "@types/node": "^22.0.0",
     "aws-cdk": "^2.170.0",
     "esbuild": "^0.27.3",
