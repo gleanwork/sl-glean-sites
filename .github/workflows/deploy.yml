@@ -36,7 +36,7 @@ jobs:
           pnpm --filter glean-sites-api typecheck
           pnpm --filter glean-sites-infra build
 
-      - uses: aws-actions/configure-aws-credentials@v4
+      - uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ secrets.AWS_OIDC_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
