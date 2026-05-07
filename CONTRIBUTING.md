@@ -1,74 +1,64 @@
-# Glean Contributor Guidelines
+# Contributing to Glean Sites
 
-Welcome! This project is created by the team at [Glean](https://glean.com). We're glad you're interested in contributing! We welcome contributions from people of all backgrounds who are interested in making great software with us.
+Thanks for contributing to Glean Sites. This repository is a TypeScript, Vite, AWS Lambda, and CDK application intended for customer-deployable Solutions Library use.
 
-At Glean, we aspire to empower everyone to create integrations into the Glean platform. To do this, we're exploring and pushing the boundaries of new technologies and sharing our learnings with the open-source community.
+## Development Setup
 
-We're also hiring full-time engineers to work with us in Stockholm! Check out our current job postings [here](https://www.glean.com/careers).
+1. Install dependencies from the repository root:
 
-## Issues
+   ```bash
+   pnpm install
+   ```
 
-### Feature Requests
+2. Copy local environment defaults and fill in your own Glean instance:
 
-If you have ideas or how to improve our projects, you can suggest features by opening a GitHub issue. Make sure to include details about the feature or change, and describe any uses cases it would enable.
+   ```bash
+   cp .env.local.example .env.local
+   ```
 
-Feature requests will be tagged as `enhancement` and their status will be updated in the comments of the issue.
+3. Start local development:
 
-### Bugs
+   ```bash
+   pnpm dev
+   ```
 
-When reporting a bug or unexpected behavior in a project, make sure your issue describes steps to reproduce the behavior, including the platform you were using, what steps you took, and any error messages.
+4. In a second terminal, start the local API wrapper if you need backend routes:
 
-Reproducible bugs will be tagged as `bug` and their status will be updated in the comments of the issue.
+   ```bash
+   cd api
+   pnpm dev
+   ```
 
-### Wontfix
+## Required Checks
 
-Issues will be closed and tagged as `wontfix` if we decide that we do not wish to implement it, usually due to being misaligned with the project vision or out of scope. We will comment on the issue with more detailed reasoning.
+Run these before opening a pull request:
 
-## Contribution Workflow
+```bash
+pnpm lint
+pnpm tsc --noEmit
+pnpm --filter glean-sites-api typecheck
+pnpm --filter glean-sites-infra build
+pnpm build
+pnpm test
+```
 
-### Open Issues
+## Deployment Notes
 
-If you're ready to contribute, start by looking at our open issues tagged as [`help wanted`](../../issues?q=is%3Aopen+is%3Aissue+label%3A"help+wanted") or [`good first issue`](../../issues?q=is%3Aopen+is%3Aissue+label%3A"good+first+issue").
+Infrastructure is managed with AWS CDK in `infra/`. First-time deployments require an AWS account bootstrapped in `us-east-1`; see `docs/deployment-guide.md` for the full walkthrough.
 
-You can comment on the issue to let others know you're interested in working on it or to ask questions.
+Do not commit real `.env.local`, `.env.deploy`, `.env.production`, tokens, OAuth client secrets, customer data, identity maps, or generated test result files.
 
-### Making Changes
+## Pull Requests
 
-1. Fork the repository.
+Keep changes focused and include:
 
-2. Create a new feature branch.
+- A short summary of the user-visible or operational impact.
+- The validation commands you ran.
+- Any deployment or migration notes.
 
-3. Make your changes. Ensure that there are no build errors by running the project with your changes locally.
+## License
 
-4. Open a pull request with a name and description of what you did. You can read more about working with pull requests on GitHub [here](https://help.github.com/en/articles/creating-a-pull-request-from-a-fork).
+This project is licensed under the MIT License. See `LICENSE`.
 
-5. A maintainer will review your pull request and may ask you to make changes.
-
-## Code Guidelines
-
-### Rust
-
-We recommend following [Rust Compiler Guide](https://rustc-dev-guide.rust-lang.org/conventions.html) when working with Rust modules.
-
-### Python
-
-We recommend following [PEP8 conventions](https://www.python.org/dev/peps/pep-0008/) when working with Python modules.
-
-### JavaScript & TypeScript
-
-We use [Prettier](https://prettier.io/) with the default settings to auto-format our JavaScript and TypeScript code.
-
-## Licensing
-
-Unless otherwise specified, all Glean open-source projects shall comply with the Rust standard licensing model (MIT + Apache 2.0) and are thereby licensed under a dual license, allowing licensees to choose either MIT OR Apache-2.0 at their option.
-
-## Contributor Terms
-
-Thank you for your interest in Glean's open-source project. By contributing (new or modified code, other input, feedback, or suggestions, etc.), you agree to these Contributor Terms.
-
-You confirm that each of your contributions has been created by you and that you are the copyright owner. You also confirm that you have the right to provide the contribution to us and that you do it under the Rust dual licence model (MIT + Apache 2.0).
-
-If you want to contribute something that is not your original creation, you may submit it to Glean separately from any contribution, including details of its source and of any license or other restriction (such as related patents, trademarks,  agreements etc.)
-
-Please also note that our projects are released with a [Contributor Code of Conduct](CODE_OF_CONDUCT.md) to ensure that they are welcoming places for everyone to contribute. By participating in any Glean open-source project, you agree to keep to the Contributor Code of Conduct.
+By contributing, you agree that your contribution is your original work or that you have the right to submit it under this project's license. Please follow the `CODE_OF_CONDUCT.md`.
 

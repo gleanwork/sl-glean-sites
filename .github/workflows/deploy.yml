@@ -1,0 +1,130 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to AWS
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Lint and type-check
+        run: |
+          pnpm lint
+          pnpm tsc --noEmit
+          pnpm --filter glean-sites-api typecheck
+          pnpm --filter glean-sites-infra build
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_OIDC_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
+
+      - name: CDK deploy
+        working-directory: infra
+        env:
+          GLEAN_OAUTH_CLIENT_SECRET: ${{ secrets.GLEAN_OAUTH_CLIENT_SECRET }}
+        run: |
+          npx cdk deploy --all --require-approval broadening \
+            -c domainName=${{ vars.DOMAIN_NAME }} \
+            -c hostedZoneId=${{ vars.HOSTED_ZONE_ID }} \
+            -c githubRepo=${{ github.repository }} \
+            -c gleanBackendHost=${{ vars.GLEAN_BACKEND_HOST }} \
+            -c gleanOAuthClientId=${{ vars.GLEAN_OAUTH_CLIENT_ID }} \
+            -c gleanAppDomain=${{ vars.GLEAN_APP_DOMAIN || 'app.glean.com' }} \
+            -c gleanInstance=${{ vars.GLEAN_INSTANCE }} \
+            -c adminEmails=${{ vars.ADMIN_EMAILS }}
+
+      - name: Generate .env.production
+        run: |
+          DISTRO_URL=$(aws cloudformation describe-stacks \
+            --stack-name GleanSitesHosting \
+            --query "Stacks[0].Outputs[?OutputKey=='DistributionUrl'].OutputValue" --output text)
+          AGENT_API_URL=$(aws cloudformation describe-stacks \
+            --stack-name GleanSitesApi \
+            --query "Stacks[0].Outputs[?OutputKey=='AgentApiUrl'].OutputValue" \
+            --output text 2>/dev/null || echo "")
+
+          {
+            echo "VITE_GLEAN_OAUTH_CLIENT_ID=${{ vars.GLEAN_OAUTH_CLIENT_ID }}"
+            echo "VITE_GLEAN_OAUTH_AUTHORIZE_URL=https://${{ vars.GLEAN_BACKEND_HOST }}/oauth/authorize"
+            echo "VITE_GLEAN_APP_DOMAIN=${{ vars.GLEAN_APP_DOMAIN || 'app.glean.com' }}"
+            echo "VITE_GLEAN_INSTANCE=${{ vars.GLEAN_INSTANCE }}"
+            echo "VITE_GLEAN_BACKEND_HOST=${{ vars.GLEAN_BACKEND_HOST }}"
+          } > .env.production
+
+          if [ -n "$AGENT_API_URL" ] && [ "$AGENT_API_URL" != "None" ]; then
+            echo "VITE_AGENT_API_BASE=$AGENT_API_URL" >> .env.production
+          fi
+
+      - name: Build frontend
+        run: pnpm build
+
+      - name: Get S3 bucket name
+        id: bucket
+        run: |
+          BUCKET=$(aws cloudformation describe-stacks \
+            --stack-name GleanSitesHosting \
+            --query "Stacks[0].Outputs[?OutputKey=='BucketName'].OutputValue" \
+            --output text)
+          echo "name=$BUCKET" >> "$GITHUB_OUTPUT"
+
+      - name: Get CloudFront distribution ID
+        id: cf
+        run: |
+          DIST_ID=$(aws cloudformation describe-stacks \
+            --stack-name GleanSitesHosting \
+            --query "Stacks[0].Outputs[?OutputKey=='DistributionId'].OutputValue" \
+            --output text)
+          echo "id=$DIST_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Seed config
+        run: |
+          CONFIG_TABLE=$(aws cloudformation describe-stacks \
+            --stack-name GleanSitesStorage \
+            --query "Stacks[0].Outputs[?OutputKey=='ConfigTableName'].OutputValue" \
+            --output text 2>/dev/null || echo "")
+          if [ -n "$CONFIG_TABLE" ] && [ "$CONFIG_TABLE" != "None" ]; then
+            CONFIG_TABLE="$CONFIG_TABLE" ADMIN_EMAILS="${{ vars.ADMIN_EMAILS }}" npx tsx scripts/seed-config.ts
+          fi
+
+      - name: Seed templates
+        if: ${{ vars.SKIP_TEMPLATE_SEED != '1' }}
+        run: |
+          SITES_TABLE=$(aws cloudformation describe-stacks \
+            --stack-name GleanSitesStorage \
+            --query "Stacks[0].Outputs[?OutputKey=='SitesTableName'].OutputValue" \
+            --output text 2>/dev/null || echo "")
+          if [ -n "$SITES_TABLE" ] && [ "$SITES_TABLE" != "None" ]; then
+            SITES_TABLE="$SITES_TABLE" npx tsx scripts/seed-templates.ts
+          fi
+
+      - name: Sync to S3
+        run: aws s3 sync dist/ s3://${{ steps.bucket.outputs.name }} --delete
+
+      - name: Invalidate CloudFront
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id ${{ steps.cf.outputs.id }} \
+            --paths "/*"

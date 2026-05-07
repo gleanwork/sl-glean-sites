@@ -1,0 +1,22 @@
+node_modules
+dist
+.env
+.env.local
+.env.production
+.env.deploy
+*.local
+.DS_Store
+tsconfig.tsbuildinfo
+
+# CDK
+infra/dist
+infra/cdk.out
+infra/*.js
+infra/*.d.ts
+infra/node_modules
+
+# API
+api/dist
+
+# Cursor IDE
+.cursor/debug.log

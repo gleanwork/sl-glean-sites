@@ -1,0 +1,340 @@
+@import "tailwindcss";
+
+/* ─── CSS Custom Properties (Theme) ────────────────────────────────────── */
+
+:root {
+  --color-surface: #ffffff;
+  --color-surface-secondary: #FAF8F5;
+  --color-surface-tertiary: #F5F0EB;
+  --color-heading: #1A1A1A;
+  --color-body: #4A4A4A;
+  --color-muted: #717171;
+  --color-faint: #9B9B9B;
+  --color-border: #E8E4DE;
+  --color-border-subtle: #F0ECE6;
+  --color-accent: #343CED;
+  --color-accent-hover: #2a31c4;
+  --color-accent-light: rgba(52, 60, 237, 0.08);
+  --color-danger: #ef4444;
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+}
+
+.dark {
+  --color-surface: #111111;
+  --color-surface-secondary: #0a0a0a;
+  --color-surface-tertiary: #1a1a1a;
+  --color-heading: #f3f4f6;
+  --color-body: #d1d5db;
+  --color-muted: #9ca3af;
+  --color-faint: #6b7280;
+  --color-border: #262626;
+  --color-border-subtle: #1f1f1f;
+  --color-accent: #5b63f5;
+  --color-accent-hover: #6e75f7;
+  --color-accent-light: rgba(91, 99, 245, 0.12);
+  --color-danger: #f87171;
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+}
+
+/* ─── Theme utility classes ────────────────────────────────────────────── */
+
+@theme {
+  --color-surface: var(--color-surface);
+  --color-surface-secondary: var(--color-surface-secondary);
+  --color-surface-tertiary: var(--color-surface-tertiary);
+  --color-heading: var(--color-heading);
+  --color-body: var(--color-body);
+  --color-muted: var(--color-muted);
+  --color-faint: var(--color-faint);
+  --color-border: var(--color-border);
+  --color-border-subtle: var(--color-border-subtle);
+  --color-accent: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
+  --color-accent-light: var(--color-accent-light);
+  --color-danger: var(--color-danger);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+}
+
+/* ─── Base styles ──────────────────────────────────────────────────────── */
+
+body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    Oxygen, Ubuntu, Cantarell, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--color-surface-secondary);
+  color: var(--color-body);
+}
+
+/* ─── Scrollbar ────────────────────────────────────────────────────────── */
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ─── Card shadows ─────────────────────────────────────────────────────── */
+
+.card-shadow {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.02);
+}
+
+.card-shadow-hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.03);
+}
+
+.card-shadow-elevated {
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.03);
+}
+
+/* ─── Animations ───────────────────────────────────────────────────────── */
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.3s ease-out;
+}
+
+@keyframes overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-overlay-in {
+  animation: overlay-in 0.15s ease-out;
+}
+
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.animate-modal-in {
+  animation: modal-in 0.2s ease-out;
+}
+
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(100%); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.animate-in.slide-in-from-right {
+  animation: slide-in-right 0.2s ease-out;
+}
+
+@keyframes pulse-gentle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.animate-pulse-gentle {
+  animation: pulse-gentle 1.5s ease-in-out infinite;
+}
+
+/* ─── Glean logo loader (Google-style stroke animation) ────────────── */
+
+@keyframes glean-rotate {
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes glean-dash {
+  0%   { stroke-dasharray: 6 150;  stroke-dashoffset: 0; }
+  50%  { stroke-dasharray: 72 150; stroke-dashoffset: -22; }
+  100% { stroke-dasharray: 72 150; stroke-dashoffset: -96; }
+}
+
+.glean-ring {
+  animation: glean-rotate 2s linear infinite,
+             glean-dash 1.6s ease-in-out infinite;
+  will-change: transform, stroke-dasharray, stroke-dashoffset;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glean-ring { animation: none; }
+}
+
+/* ─── react-grid-layout ────────────────────────────────────────────────── */
+
+.react-grid-layout {
+  position: relative;
+}
+
+.react-grid-item {
+  transition: all 200ms ease;
+  transition-property: left, top, width, height;
+  overflow: visible;
+}
+
+.react-grid-item > div {
+  height: 100%;
+}
+
+.react-grid-item.cssTransforms {
+  transition-property: transform, width, height;
+}
+
+.react-grid-item.react-draggable-dragging {
+  transition: none;
+  z-index: 100;
+  will-change: transform;
+  opacity: 0.9;
+}
+
+.react-grid-item > .react-resizable-handle {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  bottom: 0;
+  right: 0;
+  cursor: se-resize;
+  z-index: 10;
+  opacity: 0.25;
+  transition: opacity 0.15s;
+}
+
+.react-grid-item:hover > .react-resizable-handle {
+  opacity: 0.7;
+}
+
+.react-grid-item > .react-resizable-handle::after {
+  content: '';
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 10px;
+  height: 10px;
+  border-right: 2.5px solid var(--color-muted);
+  border-bottom: 2.5px solid var(--color-muted);
+  border-radius: 0 0 3px 0;
+}
+
+/* ─── Markdown / Prose overrides for dashboard cards ───────────────────── */
+
+.element-prose h1 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-heading);
+  margin: 0 0 0.625rem 0;
+  line-height: 1.35;
+}
+
+.element-prose h2 {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-heading);
+  margin: 1rem 0 0.5rem 0;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.element-prose h2:first-child {
+  margin-top: 0;
+}
+
+.element-prose h3 {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-heading);
+  margin: 0.75rem 0 0.375rem 0;
+  line-height: 1.35;
+}
+
+.element-prose p {
+  font-size: 0.8125rem;
+  color: var(--color-body);
+  margin: 0 0 0.5rem 0;
+  line-height: 1.65;
+}
+
+.element-prose strong {
+  color: var(--color-heading);
+  font-weight: 700;
+}
+
+.element-prose a {
+  color: var(--color-accent);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+.element-prose a:hover {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+.element-prose ul,
+.element-prose ol {
+  font-size: 0.8125rem;
+  margin: 0 0 0.5rem 0;
+  padding-left: 1.25rem;
+  color: var(--color-body);
+  line-height: 1.65;
+}
+
+.element-prose li {
+  margin: 0.1875rem 0;
+}
+
+.element-prose code {
+  font-size: 0.75rem;
+  background: var(--color-surface-tertiary);
+  border-radius: 4px;
+  padding: 0.125rem 0.375rem;
+  color: var(--color-heading);
+}
+
+.element-prose pre {
+  background: var(--color-surface-tertiary);
+  border-radius: 8px;
+  padding: 0.75rem;
+  margin: 0.5rem 0;
+  overflow-x: auto;
+}
+
+.element-prose pre code {
+  background: none;
+  padding: 0;
+}
+
+.element-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  margin: 0.5rem 0;
+}
+
+.element-prose th,
+.element-prose td {
+  border: 1px solid var(--color-border);
+  padding: 0.375rem 0.5rem;
+  text-align: left;
+}
+
+.element-prose th {
+  background: var(--color-surface-tertiary);
+  font-weight: 600;
+  color: var(--color-heading);
+}
+
+.element-prose blockquote {
+  border-left: 3px solid var(--color-accent);
+  margin: 0.5rem 0;
+  padding: 0.25rem 0 0.25rem 0.75rem;
+  color: var(--color-muted);
+}
+
+.element-prose hr {
+  border: none;
+  border-top: 1px solid var(--color-border);
+  margin: 0.875rem 0;
+}

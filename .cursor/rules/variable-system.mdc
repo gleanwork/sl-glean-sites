@@ -1,0 +1,24 @@
+---
+description: Variable system for Site templates — detection, substitution, and UI
+globs: src/lib/utils/variables.ts,src/components/site/VariableForm.tsx
+alwaysApply: false
+---
+
+# Variable System
+
+## Syntax
+Variables use double brackets: `[[variable name]]`. Names are case-insensitive for matching, preserved as-is for display.
+
+## Detection
+Auto-detect variables from element instructions using regex: `/\[\[([^\]]+)\]\]/g`
+Deduplicate across all elements in a Site. Order by first appearance.
+
+## Substitution
+Before sending a prompt to Glean, replace all `[[variable name]]` occurrences with the user-provided value. If no value provided and no default exists, leave the brackets in place (Glean will treat it as literal text, which is acceptable — better than empty string).
+
+## Variable Form
+When running a Site with variables, show the VariableForm before executing:
+- One input per unique variable
+- Pre-fill with default values if set
+- Show the variable description as hint text
+- "Run Site" button disabled until all required variables have values

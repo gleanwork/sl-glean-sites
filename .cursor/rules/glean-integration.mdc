@@ -1,0 +1,61 @@
+---
+description: Glean API integration patterns — MCP for Chat, REST for Search, prompt engineering, response parsing
+globs: src/lib/glean/**
+alwaysApply: false
+---
+
+# Glean Integration Rules
+
+## Architecture Overview
+This is a Vite + React SPA. All Glean requests go through a same-origin reverse proxy:
+- Dev: Vite proxy (`/glean-api/*` → `{instance}-be.glean.com/*`)
+- Prod: CloudFront behavior (`/glean-api/*` → Glean origin)
+
+This proxy exists because Glean does not return CORS headers.
+
+## Chat (MCP)
+Chat-backed elements use the MCP protocol via `@modelcontextprotocol/sdk`:
+- `src/lib/glean/mcp-client.ts` manages a browser-side MCP client (singleton per token, 10-min TTL)
+- Connects to `/glean-api/mcp/default` through the same-origin proxy
+- `callMcpTool('chat', { message }, token)` returns text directly
+- Supports concurrent parallel calls without rate-limit throttling (unlike the REST Chat API)
+
+```typescript
+import { callMcpTool } from "./mcp-client";
+
+const text = await callMcpTool("chat", { message: prompt }, token);
+```
+
+`cachedChat(message, token, cacheKey)` in `api-client.ts` wraps this with a 5-min in-memory cache.
+
+## Search (REST)
+Search-backed elements use the REST API directly:
+- `callGleanSearch(query, token, opts)` → `POST /glean-api/rest/api/v1/search`
+- `searchPeopleByName(name, token)` → same endpoint with `datasourcesFilter: ["people"]`
+- No concurrency or rate-limit issues with Search
+
+## Prompt Assembly
+Every element prompt must follow this structure:
+1. System context (data retrieval + formatting assistant)
+2. User instruction (with variables already substituted)
+3. Data type name + natural language explanation
+4. Custom explanation (if user provided one)
+5. Response rules (JSON only, no commentary)
+6. JSON schema for the expected data type
+
+Never send raw user instructions to Glean without wrapping in the prompt template.
+
+## Response Parsing
+1. Strip markdown code fences from Glean response
+2. Extract JSON from first `{` to last `}`
+3. Validate with Zod schema for the data type
+4. If parsing fails: retry once with stronger formatting instructions
+5. If retry fails: render as free text with error indicator
+6. Always extract `sources` array for citation display
+
+## Token Requirements
+The Glean token (OAuth or manual) must include these scopes:
+- `chat` — for MCP chat tool calls
+- `search` — for REST search API
+- `mcp` — for MCP endpoint access
+- `openid`, `people` — for people search and OAuth

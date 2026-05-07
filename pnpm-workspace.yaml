@@ -1,0 +1,7 @@
+packages:
+  - "."
+  - "api"
+  - "infra"
+
+ignoredBuiltDependencies:
+  - esbuild

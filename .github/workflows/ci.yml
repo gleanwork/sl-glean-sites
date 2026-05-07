@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.head_ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Typecheck & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck frontend
+        run: pnpm tsc --noEmit
+
+      - name: Typecheck API
+        run: pnpm --filter glean-sites-api typecheck
+
+      - name: Typecheck infrastructure
+        run: pnpm --filter glean-sites-infra build
+
+      - name: Build frontend
+        run: pnpm build
+
+  cdk-diff:
+    name: CDK Diff
+    runs-on: ubuntu-latest
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_OIDC_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
+
+      - name: CDK diff
+        working-directory: infra
+        env:
+          GLEAN_OAUTH_CLIENT_SECRET: ${{ secrets.GLEAN_OAUTH_CLIENT_SECRET }}
+        run: |
+          npx cdk diff --all \
+            -c domainName=${{ vars.DOMAIN_NAME }} \
+            -c hostedZoneId=${{ vars.HOSTED_ZONE_ID }} \
+            -c githubRepo=${{ github.repository }} \
+            -c gleanBackendHost=${{ vars.GLEAN_BACKEND_HOST }} \
+            -c gleanOAuthClientId=${{ vars.GLEAN_OAUTH_CLIENT_ID }} \
+            -c gleanAppDomain=${{ vars.GLEAN_APP_DOMAIN || 'app.glean.com' }} \
+            -c gleanInstance=${{ vars.GLEAN_INSTANCE }} \
+            -c adminEmails=${{ vars.ADMIN_EMAILS }}
