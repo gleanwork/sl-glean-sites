@@ -14,6 +14,10 @@ These screenshots show the core flows customers should expect after deploying Gl
 |---|
 | ![Configure a dashboard element and choose a data type](docs/images/new-element-modal.png) |
 
+| Rendered Site example |
+|---|
+| ![Rendered Customer 360 dashboard with metrics, narrative summary, and next actions](docs/images/rendered-customer-360-site.png) |
+
 See [`docs/screenshots.md`](docs/screenshots.md) for the full screenshot gallery and guidance for capturing customer-safe screenshots.
 
 ## Architecture

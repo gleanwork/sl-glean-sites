@@ -10,6 +10,7 @@ This gallery shows the core Glean Sites flows users should expect after deployin
 | AI generation | ![AI generation loading state](images/create-with-ai-generating.png) | The intermediate state while Glean Sites selects visualizations and creates a dashboard plan. |
 | Manual site creation | ![Manual site creation modal](images/create-manual-site.png) | The manual fallback for creating a named site without AI assistance. |
 | Add element | ![New element modal](images/new-element-modal.png) | Element configuration, including instruction entry and supported data type selection. |
+| Rendered Site | ![Rendered Customer 360 dashboard](images/rendered-customer-360-site.png) | A generated dashboard combining KPI cards, narrative analysis, and recommended next actions. |
 
 ## Screenshots Not Included
 
