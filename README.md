@@ -2,6 +2,20 @@
 
 AI-powered enterprise dashboard builder on the [Glean](https://glean.com) platform. Create **Sites** — visual dashboards with tables, charts, metrics, and more — that pull real-time, permission-aware data from your company's knowledge graph.
 
+## Product Tour
+
+These screenshots show the core flows customers should expect after deploying Glean Sites. The examples use generic prompts and UI states; outputs in a real deployment are generated from each user's permission-aware Glean data.
+
+| Create with AI | AI generation | Manual site creation |
+|---|---|---|
+| ![Create a dashboard with AI from a prompt](docs/images/create-with-ai-prompt.png) | ![AI selects dashboard visualizations](docs/images/create-with-ai-generating.png) | ![Create a site manually with name and description](docs/images/create-manual-site.png) |
+
+| Add an element |
+|---|
+| ![Configure a dashboard element and choose a data type](docs/images/new-element-modal.png) |
+
+See [`docs/screenshots.md`](docs/screenshots.md) for the full screenshot gallery and guidance for capturing customer-safe screenshots.
+
 ## Architecture
 
 ```
@@ -127,7 +141,7 @@ Use `[[variable name]]` syntax in element instructions to create reusable templa
 │   └── lib/                # Stack definitions (Storage, Api, Hosting, CICD)
 ├── scripts/                # Deploy, seed templates, seed config, cleanup utilities
 ├── docs/                   # Deployment guide, OAuth setup, examples, historical PRD
-└── .github/workflows/      # CI + deploy pipelines
+└── .github/                # CI validation + Dependabot configuration
 ```
 
 ## Deployment
