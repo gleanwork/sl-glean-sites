@@ -2,6 +2,8 @@
 
 This example walks through a minimal local setup for exploring Glean Sites before deploying to AWS.
 
+Glean Sites is intended to be **hosted in AWS**, not run as a complete local-only application. Local development is useful for UI exploration and Glean API calls through the Vite proxy. Persistence, admin data, saved runs, sharing, production OAuth, and deployed Glean Agent execution require DynamoDB and API infrastructure.
+
 ## 1. Install Dependencies
 
 ```bash
@@ -34,29 +36,33 @@ Terminal 1:
 pnpm dev
 ```
 
-Terminal 2:
+Optional terminal 2:
 
 ```bash
 cd api
 pnpm dev
 ```
 
+The API dev server simulates API Gateway + Lambda handlers, but it still needs storage. Use either DynamoDB Local (`DYNAMODB_ENDPOINT=http://localhost:8000`) or AWS credentials/table names for already-provisioned tables.
+
 Open `http://localhost:5173`.
 
 ## 4. Try a Site
 
 1. Connect with a Glean token for your instance.
-2. Choose a seeded template or create a new site.
+2. Create a manual site or use UI flows that do not require persistence unless the API dev server has DynamoDB access.
 3. Add an element with a simple instruction, such as:
 
    ```text
    Summarize my most recent documents from the past week.
    ```
 
-4. Run the site and verify the result renders with sources.
+4. Run an MCP-backed element and verify the result renders with sources.
 
 ## Notes
 
-- Local site storage uses browser state and the local API wrapper.
+- Local site storage/API behavior is limited unless DynamoDB Local or AWS-backed tables are configured.
+- Glean calls through `/glean-api` work locally via the Vite proxy when `VITE_GLEAN_INSTANCE` and a valid token are available.
+- Dedicated Glean Agent execution through `/api/agent-run` is part of the deployed Lambda/API Gateway path. For local testing of configured agent elements, use a deployed `VITE_AGENT_API_BASE` or add an equivalent local agent proxy.
 - Production auth, persistence, admin config, and deployment are covered in `../deployment-guide.md`.
 - Do not commit real tokens or local `.env` files.

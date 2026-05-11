@@ -56,7 +56,13 @@ See [`docs/screenshots.md`](docs/screenshots.md) for the full screenshot gallery
 - **AWS** account (for production deployment)
 - **Docker** only if you want to run DynamoDB Local for offline API development
 
-## Quick Start (Local Dev)
+## Deployment Model
+
+Glean Sites is designed to be deployed to **AWS**. The production path uses CloudFront, S3, API Gateway, Lambda, DynamoDB, Route53/ACM, and WAF provisioned by CDK. See [`docs/deployment-guide.md`](docs/deployment-guide.md) for the supported end-to-end deployment path.
+
+Local development is intentionally limited. You can run the frontend locally and proxy Glean calls through Vite for UI exploration, but full persistence, admin data, saved runs, sharing, and production OAuth flows require DynamoDB/API infrastructure. For local persistence experiments, you can run DynamoDB Local or point the API dev server at AWS tables you have already provisioned.
+
+## Quick Start (Limited Local Dev)
 
 ```bash
 # Install all workspace dependencies
@@ -66,10 +72,12 @@ pnpm install
 cp .env.local.example .env.local
 # Edit .env.local — set VITE_GLEAN_INSTANCE to your Glean instance name
 
-# Start the frontend dev server
+# Start the frontend dev server. This supports UI exploration and Glean API calls
+# through the local Vite /glean-api proxy.
 pnpm dev
 
-# In a second terminal, start the API dev server
+# Optional: in a second terminal, start the API dev server.
+# Persistence requires DynamoDB Local or AWS-backed tables.
 cd api && pnpm dev
 ```
 
@@ -78,6 +86,8 @@ Open `http://localhost:5173`. In local dev mode (no Glean OAuth configured), the
 The Vite dev server proxies:
 - `/glean-api/*` to your Glean backend (set via `VITE_GLEAN_INSTANCE`)
 - `/api/*` to the local API server at `localhost:3001`
+
+Dedicated Glean Agent execution through `/api/agent-run` is part of the deployed Lambda/API Gateway path. Local MCP-backed elements can run through `/glean-api`; configured Glean Agent elements need a deployed `VITE_AGENT_API_BASE` or an equivalent local agent proxy.
 
 ## Data Types
 

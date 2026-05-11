@@ -26,6 +26,8 @@ pnpm dev
 
 This starts the server on `http://localhost:3001`. The frontend Vite dev server proxies `/api/*` requests here.
 
+This is a development convenience, not the primary hosting model. Production deployments are expected to run these handlers as AWS Lambda functions behind API Gateway with DynamoDB storage. Local API routes need either DynamoDB Local or real AWS credentials/table names; without storage, site CRUD, bookmarks, shares, saved runs, admin, config, and analytics routes will fail.
+
 ### Environment Variables
 
 The dev server reads these environment variables:
