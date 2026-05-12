@@ -2,8 +2,18 @@
   "name": "glean-sites",
   "private": true,
   "version": "0.1.0",
+  "description": "Customer-deployable dashboard builder example powered by Glean and AWS.",
   "type": "module",
   "license": "MIT",
+  "author": "Glean",
+  "keywords": [
+    "glean",
+    "solutions-library",
+    "dashboard",
+    "aws",
+    "cdk",
+    "react"
+  ],
   "repository": {
     "type": "git",
     "url": "https://github.com/gleanwork/sl-glean-sites.git"
